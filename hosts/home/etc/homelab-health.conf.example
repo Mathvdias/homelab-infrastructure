@@ -1,0 +1,2 @@
+# Endereço de ping do Healthchecks.io deste host (não versionar o real)
+HC_URL="https://hc-ping.com/<uuid-do-check>"

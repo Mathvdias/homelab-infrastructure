@@ -1,16 +1,17 @@
+# Planned monitoring stack (Prometheus on `home`, the Raspberry Pi). Not deployed yet.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
 scrape_configs:
-  - job_name: 'node_exporter_dell'
+  - job_name: 'node_exporter_lefish'
     static_configs:
-      - targets: ['dell-optiplex.local:9100']
+      - targets: ['lefish.local:9100']
 
-  - job_name: 'node_exporter_pi'
+  - job_name: 'node_exporter_home'
     static_configs:
       - targets: ['localhost:9100']
 
   - job_name: 'tesouro_backend_go'
     static_configs:
-      - targets: ['dell-optiplex.local:8080']
+      - targets: ['localhost:8082']   # liturgical backend runs on `home`, bound to 127.0.0.1:8082

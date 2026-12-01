@@ -1,0 +1,57 @@
+# Immich no lefish (migrado do Pi em 2026-12-01). Fotos no HD, banco no SSD, acesso só pelo Tailscale.
+name: immich
+services:
+  immich-server:
+    container_name: immich-server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION}
+    ports:
+      - "100.103.182.63:2283:2283"
+      - "127.0.0.1:2283:2283"
+    volumes:
+      - /mnt/storage/immich:/usr/src/app/upload      # mesmo caminho interno do Pi: o banco guarda caminhos absolutos
+      - /etc/localtime:/etc/localtime:ro
+    devices:
+      - /dev/dri:/dev/dri                            # GPU Intel: transcodificação por hardware (Quick Sync)
+    env_file: .env
+    environment:
+      DB_HOSTNAME: immich-postgres
+      DB_USERNAME: postgres
+      DB_DATABASE_NAME: immich
+      DB_PORT: "5432"
+      REDIS_HOSTNAME: immich-redis
+      IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
+    depends_on: [redis, database]
+    restart: unless-stopped
+
+  immich-machine-learning:
+    container_name: immich-machine-learning
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION}-openvino
+    device_cgroup_rules: ["c 189:* rmw"]
+    devices:
+      - /dev/dri:/dev/dri                            # GPU Intel para rostos e busca inteligente (OpenVINO)
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - model-cache:/cache
+    env_file: .env
+    restart: unless-stopped
+
+  redis:
+    container_name: immich-redis
+    image: redis:6.2.20-alpine
+    restart: unless-stopped
+
+  database:
+    container_name: immich-postgres
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.3.0-pgvectors0.2.0
+    env_file: .env
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - /srv/immich/pgdata:/var/lib/postgresql/data  # banco no SSD
+    shm_size: 128mb
+    restart: unless-stopped
+
+volumes:
+  model-cache:

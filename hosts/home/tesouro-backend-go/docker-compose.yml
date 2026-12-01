@@ -1,0 +1,56 @@
+services:
+  liturgical-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/cm-manaus/liturgical-calendar-engine:latest
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      - PORT=8080
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.4
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+  watchtower:
+    image: containrrr/watchtower@sha256:6dd50763bbd632a83cb154d5451700530d1e44200b268a4e9488fefdfcf2b038
+    container_name: watchtower-tesouro
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home/matheus/.docker/config.json:/config.json:ro
+      - /home/matheus/.docker/config.json:/root/.docker/config.json:ro
+    environment:
+      - DOCKER_CONFIG=/
+      - WATCHTOWER_POLL_INTERVAL=300
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_LABEL_ENABLE=true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 32M
