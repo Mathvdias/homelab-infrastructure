@@ -4,8 +4,12 @@ All notable changes to the homelab. Format: [Keep a Changelog](https://keepachan
 their postmortems in `docs/postmortems/`.
 
 ## [Unreleased]
+### Added
+- Host firewalls (nftables `table inet homelab`, systemd `homelab-firewall.service`) on `lefish` and `home`:
+  default-drop input; allowed: Tailscale, Docker bridges, ICMP, DHCP, Tailscale UDP 41641, and SSH from the
+  LAN only for the Mac's MAC (break-glass). Other LAN devices can no longer reach SSH or mDNS on the servers.
+
 ### Planned
-- Host firewalls (nftables): SSH only over Tailscale on `lefish` and `home`.
 - Tailscale ACLs + 2FA on the Tailscale account (Titan as second factor).
 - Photo backup 3-2-1 with restic (local second disk + off-site) and a monthly automated restore test.
 - Pure-sine-wave UPS for Starlink, BE3, `lefish` and `home`.

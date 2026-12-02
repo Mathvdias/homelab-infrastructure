@@ -66,6 +66,12 @@ for which service, then its runbook above. `ImmichBackupStale`: `ls -lt /mnt/sto
 `cd ~/stacks/monitoring` on the host; validate (`promtool check rules rules/*.yml`, `amtool check-config alertmanager.yml`
 via the images), then `curl -XPOST http://127.0.0.1:9090/-/reload` or `docker compose up -d`.
 
+### Firewall locked something out
+`sudo nft list table inet homelab`. Temporary disable: `sudo systemctl stop homelab-firewall` (deletes the table).
+Edit `/etc/nftables.d/homelab.nft` (copy in `hosts/*/etc/`), test with a timed rollback:
+`sudo nft -f file && (sleep 120; [ -f /tmp/fw-ok ] || nft delete table inet homelab) &`, verify, `touch /tmp/fw-ok`.
+Break-glass from the Mac over the LAN: `ssh matheus@10.10.0.111` / `10.10.0.109` (MAC-allowed).
+
 ## 4. Incident response
 1. Declare: write the start time and symptom. One person drives.
 2. Mitigate first (restore service), root-cause second.
