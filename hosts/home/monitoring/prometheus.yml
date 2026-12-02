@@ -1,0 +1,40 @@
+global: {scrape_interval: 30s, evaluation_interval: 30s}
+rule_files: [/etc/prometheus/rules/*.yml]
+alerting: {alertmanagers: [{static_configs: [{targets: ["127.0.0.1:9093"]}]}]}
+scrape_configs:
+  - job_name: prometheus
+    static_configs: [{targets: ["127.0.0.1:9090"], labels: {host: home}}]
+  - job_name: alertmanager
+    static_configs: [{targets: ["127.0.0.1:9093"], labels: {host: home}}]
+  - job_name: node
+    static_configs:
+      - {targets: ["127.0.0.1:9100"], labels: {host: home}}
+      - {targets: ["100.103.182.63:9100"], labels: {host: lefish}}
+  - job_name: cadvisor
+    static_configs:
+      - {targets: ["127.0.0.1:8081"], labels: {host: home}}
+      - {targets: ["100.103.182.63:8081"], labels: {host: lefish}}
+  - job_name: smartctl
+    scrape_interval: 5m
+    static_configs: [{targets: ["100.103.182.63:9633"], labels: {host: lefish}}]
+  - job_name: postgres
+    static_configs: [{targets: ["100.103.182.63:9187"], labels: {host: lefish, db: immich}}]
+  - job_name: loki
+    static_configs: [{targets: ["100.103.182.63:3100"], labels: {host: lefish}}]
+  - job_name: blackbox_http
+    metrics_path: /probe
+    params: {module: [http_2xx]}
+    static_configs:
+      - {targets: ["http://100.103.182.63:2283/api/server/ping"], labels: {service: immich, slo: "0.995"}}
+      - {targets: ["https://api.salvemaria.xyz/health"], labels: {service: tesouro-api, slo: "0.995"}}
+      - {targets: ["http://100.92.173.88:3000/api/health"], labels: {service: grafana, slo: "0.99"}}
+    relabel_configs: &bb
+      - {source_labels: [__address__], target_label: __param_target}
+      - {source_labels: [__param_target], target_label: instance}
+      - {target_label: __address__, replacement: "127.0.0.1:9115"}
+  - job_name: blackbox_dns
+    metrics_path: /probe
+    params: {module: [dns_pihole]}
+    static_configs:
+      - {targets: ["100.92.173.88:53"], labels: {service: pihole-dns, slo: "0.999"}}
+    relabel_configs: *bb

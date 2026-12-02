@@ -1,0 +1,37 @@
+groups:
+  - name: meta
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        labels: {severity: none}
+        annotations: {summary: "Sempre disparado: prova de vida do monitoramento (vai para o Healthchecks)"}
+  - name: infra
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 3m
+        labels: {severity: page}
+        annotations: {summary: "{{ $labels.job }} em {{ $labels.host }} não responde"}
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes{fstype=~"ext4|xfs|vfat"} / node_filesystem_size_bytes) < 0.15
+        for: 10m
+        labels: {severity: ticket}
+        annotations: {summary: "{{ $labels.host }}: {{ $labels.mountpoint }} com menos de 15% livre"}
+      - alert: HddSmartFailing
+        expr: smartctl_device_smart_status == 0
+        labels: {severity: page}
+        annotations: {summary: "SMART do disco {{ $labels.device }} no {{ $labels.host }} FALHOU"}
+      - alert: ImmichBackupStale
+        expr: time() - immich_db_backup_last_timestamp_seconds > 26 * 3600
+        for: 10m
+        labels: {severity: page}
+        annotations: {summary: "Backup do banco do Immich com mais de 26 h"}
+      - alert: HostHot
+        expr: max by (host) (node_hwmon_temp_celsius) > 85 or max by (host) (node_thermal_zone_temp) > 80
+        for: 10m
+        labels: {severity: ticket}
+        annotations: {summary: "{{ $labels.host }} quente: {{ $value }} °C"}
+      - alert: ContainerRestarting
+        expr: changes(container_start_time_seconds{name!=""}[15m]) > 2
+        labels: {severity: ticket}
+        annotations: {summary: "Container {{ $labels.name }} no {{ $labels.host }} reiniciando em loop"}

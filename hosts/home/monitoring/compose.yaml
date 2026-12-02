@@ -1,0 +1,84 @@
+# home (Pi): o vigia. Prometheus consulta os dois servidores, Alertmanager avisa (ntfy + Healthchecks como dead man's switch).
+# Só escuta em 127.0.0.1 e no IP do Tailscale. Retenção curta para poupar o cartão SD.
+name: monitoring
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: prometheus
+    network_mode: host
+    user: "0"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.listen-address=127.0.0.1:9090
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules:/etc/prometheus/rules:ro
+      - ./data/prometheus:/prometheus
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: alertmanager
+    network_mode: host
+    user: "0"
+    command: [--config.file=/etc/alertmanager/alertmanager.yml, --web.listen-address=127.0.0.1:9093, --cluster.listen-address=, --storage.path=/alertmanager]
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./data/alertmanager:/alertmanager
+    restart: unless-stopped
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.27.0
+    container_name: blackbox
+    network_mode: host
+    command: [--config.file=/etc/blackbox/blackbox.yml, --web.listen-address=127.0.0.1:9115]
+    volumes: [./blackbox.yml:/etc/blackbox/blackbox.yml:ro]
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    network_mode: host
+    pid: host
+    command: [--web.listen-address=127.0.0.1:9100, --path.rootfs=/host]
+    volumes: ["/:/host:ro,rslave"]
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    container_name: cadvisor
+    privileged: true
+    devices: [/dev/kmsg]
+    ports: ["127.0.0.1:8081:8080"]
+    volumes: ["/:/rootfs:ro", "/var/run:/var/run:ro", "/sys:/sys:ro", "/var/lib/docker:/var/lib/docker:ro"]
+    command: [--docker_only=true, --housekeeping_interval=30s]
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.10.0
+    container_name: alloy
+    command: [run, /etc/alloy/config.alloy, --storage.path=/tmp/alloy]
+    environment: {LOKI_URL: "http://100.103.182.63:3100/loki/api/v1/push", HOST: home}
+    volumes: ["./config.alloy:/etc/alloy/config.alloy:ro", "/var/run/docker.sock:/var/run/docker.sock:ro"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: grafana
+    network_mode: host
+    user: "0"
+    env_file: .env
+    environment:
+      GF_SERVER_HTTP_ADDR: 100.92.173.88
+      GF_SERVER_HTTP_PORT: "3000"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./data/grafana:/var/lib/grafana
+    restart: unless-stopped
