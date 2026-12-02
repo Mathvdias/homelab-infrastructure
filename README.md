@@ -27,8 +27,8 @@ Services bind only to the Tailscale IP and/or 127.0.0.1 — nothing is published
 
 | Host | Hardware | OS | Role | Services |
 | :--- | :--- | :--- | :--- | :--- |
-| **lefish** | Dell OptiPlex 7050 Micro · i5-7500T (Quick Sync) · 16 GB · 128 GB M.2 SATA SSD + 1 TB 2.5" HDD (internal bay) | Debian 13, headless | Primary workhorse | Immich (server, machine learning via OpenVINO on the iGPU, Postgres, Redis) |
-| **home** | Raspberry Pi 4 · 4 GB · 32 GB microSD | Raspberry Pi OS (Debian 13) | Edge / DNS / small services | Pi-hole (tailnet DNS), Tailscale, `tesouro-backend-go` (liturgical API) + cloudflared + watchtower, tesouro cron jobs |
+| **lefish** | Dell OptiPlex 7050 Micro · i5-7500T (Quick Sync) · 16 GB · 128 GB M.2 SATA SSD + 1 TB 2.5" HDD (internal bay) | Debian 13, headless | Primary workhorse | Immich (server, ML via OpenVINO, Postgres, Redis), Loki (logs), ntfy (alerts), exporters |
+| **home** | Raspberry Pi 4 · 4 GB · 32 GB microSD | Raspberry Pi OS (Debian 13) | Watcher / DNS / small services | Prometheus, Alertmanager, blackbox, Grafana, Pi-hole (tailnet DNS), Tailscale (kernel mode), `tesouro-backend-go` + cloudflared + watchtower, tesouro cron jobs |
 
 ## 💾 Storage
 
@@ -39,6 +39,27 @@ Services bind only to the Tailscale IP and/or 127.0.0.1 — nothing is published
 | home microSD | OS, Docker (`/var/lib/docker`, `/var/lib/containerd`), Pi-hole config (`~/stacks/pihole`) |
 
 > ⚠️ The photo library still has a **single copy** on a 6-year-old HDD (SMART healthy). An offsite/second backup is pending.
+
+## 🔭 Observability
+
+```text
+home (Pi, the watcher)                         lefish (the heavy lifter)
+  Prometheus ── scrapes ──► node / cAdvisor / smartctl / postgres exporters
+  blackbox ─── probes ───► Immich · tesouro API · Pi-hole DNS · Grafana
+  Alertmanager ──► ntfy (topic homelab-alertas, over Tailscale)   Loki ◄── Alloy (logs of both hosts)
+       └── Watchdog every minute ──► Healthchecks.io (dead man's switch: silence = e-mail)
+  Grafana http://100.92.173.88:3000 — "Homelab · SLOs e saúde", Node Exporter Full, cAdvisor
+```
+
+* SLOs and burn-rate alerts: `hosts/home/monitoring/rules/slo.yml` (targets in `docs/REQUIREMENTS.md`).
+* Infra alerts: target down, disk < 15 %, SMART failing, Immich backup > 26 h, temperature, crash loops.
+* The Pi writes only metrics (15 d); logs go to lefish's SSD (30 d) to spare the microSD.
+
+## 🔐 Access
+
+* SSH key-only, no root/password. Day-to-day: `ssh lefish` / `ssh home` with a **Google Titan** security key
+  (`ecdsa-sk`, touch required; Homebrew OpenSSH). Older keys stay authorized as break-glass fallback.
+* Everything administrative listens only on the Tailscale IP or 127.0.0.1.
 
 ## 📁 Repository structure
 
@@ -51,6 +72,7 @@ homelab-infrastructure/
 │   │   ├── etc/sysctl.d/99-homelab.conf
 │   │   ├── etc/homelab-health.conf.example
 │   │   ├── bin/homelab-health-check.sh, bin/immich-db-maintenance.sh
+│   │   ├── monitoring/          # exporters, Loki, Alloy, ntfy
 │   │   └── crontab.root
 │   └── home/
 │       ├── pihole/compose.yaml
@@ -59,9 +81,11 @@ homelab-infrastructure/
 │       ├── etc/docker/daemon.json
 │       ├── etc/homelab-health.conf.example
 │       ├── bin/homelab-health-check.sh
+│       ├── monitoring/          # Prometheus, rules, Alertmanager, blackbox, Grafana
 │       └── crontab.root, crontab.matheus
 ├── scripts/setup-kernel-tuning.sh      # BBR, swappiness, ip_nonlocal_bind (sysctl.d, idempotent)
-└── configs/prometheus/prometheus.yml   # planned monitoring stack (not deployed yet)
+├── docs/                              # REQUIREMENTS, PLAYBOOK, postmortems/
+└── configs/prometheus/prometheus.yml   # superseded by hosts/home/monitoring
 ```
 
 ## 🩺 Operations
@@ -95,3 +119,5 @@ sudo install -m 644 hosts/lefish/etc/homelab-health.conf.example /etc/homelab-he
   network. The OptiPlex was reinstalled headless over the network as `lefish` (Debian 13, preseed, no USB/monitor).
   Immich and its 1 TB HDD moved from the Pi to lefish (Postgres on SSD, ML via OpenVINO, Quick Sync available).
   The Pi no longer depends on the HDD (Docker data-root and Pi-hole config back on the microSD).
+  Later the same day: Titan hardware-key SSH, Tailscale on the Pi switched to kernel mode, full observability
+  stack (Prometheus/Alertmanager/Grafana on the Pi, Loki/ntfy/exporters on lefish), SLOs, postmortems.
