@@ -10,7 +10,7 @@ Tudo o que existe, onde fica e como usar — à mão ou pedindo ao Claude / Anti
 | Painéis (Grafana) | home | http://100.92.173.88:3000 — senha no Keychain "grafana homelab (admin)" |
 | Alertas no celular (ntfy) | lefish | app ntfy → servidor `http://100.103.182.63:8090`, tópico `homelab-alertas` |
 | VMs e labs (Incus) | lefish | https://100.103.182.63:8443/ui/ (certificado no navegador) ou `incus` no terminal |
-| Kubernetes (k3s-lab) | VM no lefish | `KUBECONFIG=~/.kube/k3s-lab.yaml kubectl get nodes` |
+| Kubernetes (k3s-lab) | VM no lefish | `kubectl get nodes` (cluster padrão no Mac: `~/.kube/config`) |
 | DNS com bloqueio de anúncios (Pi-hole) | home | http://100.92.173.88:8080/admin |
 | Monitor no terminal | ambos | `ssh lefish` → `topm` · `ssh home` → `topm` |
 | Vigia externo | Healthchecks.io | checks "lefish", "Le Fishe au Chocolat" (Pi), "monitoramento (Pi watchdog)" |
@@ -60,7 +60,7 @@ incus delete minha-vm --force                      # apaga de vez
 
 ### Usar o laboratório Kubernetes
 ```bash
-export KUBECONFIG=~/.kube/k3s-lab.yaml
+# ~/.kube/config já aponta para o k3s-lab (cópia de ~/.kube/k3s-lab.yaml)
 kubectl get nodes
 kubectl create deployment hello --image=nginx:1.27 && kubectl get pods -w
 kubectl delete deployment hello
