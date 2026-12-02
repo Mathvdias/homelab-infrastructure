@@ -9,6 +9,10 @@ their postmortems in `docs/postmortems/`.
   default-drop input; allowed: Tailscale, Docker bridges, ICMP, DHCP, Tailscale UDP 41641, and SSH from the
   LAN only for the Mac's MAC (break-glass). Other LAN devices can no longer reach SSH or mDNS on the servers.
 
+- **Incus 7.7** (Zabbly repo, key 4EFC…DCFD verified) on `lefish` for VMs and system containers: btrfs pool
+  (60 GiB), bridge `incusbr0` 10.20.0.0/24 with NAT, web UI on `100.103.182.63:8443` (Tailscale only), Docker
+  FORWARD exception (`incus-docker-forward.service`), firewall allows `incusbr0`. First VM: `k3s-lab` (Debian 13, 2 vCPU, 4 GiB).
+
 ### Planned
 - Tailscale ACLs + 2FA on the Tailscale account (Titan as second factor).
 - Photo backup 3-2-1 with restic (local second disk + off-site) and a monthly automated restore test.
