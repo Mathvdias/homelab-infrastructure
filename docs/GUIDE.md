@@ -9,7 +9,7 @@ Tudo o que existe, onde fica e como usar — à mão ou pedindo ao Claude / Anti
 | Fotos (Immich) | lefish | http://100.103.182.63:2283 (app do celular: esse endereço) |
 | Painéis (Grafana) | home | http://100.92.173.88:3000 — senha no Keychain "grafana homelab (admin)" |
 | Alertas no celular (ntfy) | lefish | app ntfy → servidor `http://100.103.182.63:8090`, tópico `homelab-alertas` |
-| VMs e labs (Incus) | lefish | https://100.103.182.63:8443/ui/ (certificado no navegador) ou `incus` no terminal |
+| VMs e labs (Incus) | lefish | **desligado** — religar: `sudo systemctl enable --now incus.socket incus.service incus-startup.service incus-user.socket incus-lxcfs.service`; depois https://100.103.182.63:8443/ui/ |
 | DNS com bloqueio de anúncios (Pi-hole) | home | http://100.92.173.88:8080/admin |
 | Monitor no terminal | ambos | `ssh lefish` → `topm` · `ssh home` → `topm` |
 | Vigia externo | Healthchecks.io | checks "lefish", "Le Fishe au Chocolat" (Pi), "monitoramento (Pi watchdog)" |

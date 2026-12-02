@@ -5,6 +5,10 @@ description: Create and manage VMs, system containers and labs (e.g. k3s/Kuberne
 
 # VMs and labs on lefish (Incus)
 
+**State: Incus is DISABLED since 2026-12-01 (0 instances).** Before using it, start it (sudo):
+`systemctl enable --now incus.socket incus.service incus-startup.service incus-user.socket incus-lxcfs.service`.
+To park it again: `systemctl disable --now` the same units. Config, pool and certificate trust are kept.
+
 Incus 7.7 (Zabbly repo). Pool `default` (btrfs, 60 GiB, SSD), bridge `incusbr0` 10.20.0.0/24 with NAT.
 Web UI: https://100.103.182.63:8443/ui/ (Tailscale only, browser TLS certificate). User `matheus` is in `incus-admin`
 (no sudo needed for `incus` commands).

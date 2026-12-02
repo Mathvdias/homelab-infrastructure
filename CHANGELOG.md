@@ -19,6 +19,7 @@ their postmortems in `docs/postmortems/`.
 ### Removed
 - VMs `k3s-lab` and `sandbox` deleted at the user's request after testing (Incus itself stays; lab recipe kept in
   `skills/homelab-vm`).
+- Incus services stopped and disabled on `lefish` (parked, config kept; re-enable command in GUIDE).
 
 ### Planned
 - Tailscale ACLs + 2FA on the Tailscale account (Titan as second factor).
