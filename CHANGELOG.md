@@ -16,6 +16,10 @@ their postmortems in `docs/postmortems/`.
   Incus NAT proxy; kubeconfig `~/.kube/k3s-lab.yaml` on the Mac.
 - Skills `homelab-ops`, `homelab-service`, `homelab-vm` (Claude Code + agy) and `docs/GUIDE.md`.
 
+### Removed
+- VMs `k3s-lab` and `sandbox` deleted at the user's request after testing (Incus itself stays; lab recipe kept in
+  `skills/homelab-vm`).
+
 ### Planned
 - Tailscale ACLs + 2FA on the Tailscale account (Titan as second factor).
 - Photo backup 3-2-1 with restic (local second disk + off-site) and a monthly automated restore test.

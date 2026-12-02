@@ -27,11 +27,17 @@ Forwarding from tailscale0 to incusbr0 is allowed by `incus-docker-forward.servi
 Never `curl | sh`. Download the installer to a file, review it, download binaries and verify their SHA-256
 against the official release, then run. Example: the k3s lab install in docs/GUIDE.md.
 
-## k3s lab (already running)
-VM `k3s-lab` (10.20.0.175, k3s v1.37.2+k3s1), API at `https://100.103.182.63:6443`.
-On the Mac: `KUBECONFIG=~/.kube/k3s-lab.yaml kubectl get nodes`.
+## k3s lab (recipe; deleted 2026-12-01, recreate on request)
+1. `incus launch images:debian/13/cloud k3s-lab --vm -c limits.cpu=2 -c limits.memory=4GiB -d root,size=20GiB`
+2. Download https://get.k3s.io to a file and review it; download `k3s` + `sha256sum-amd64.txt` from the latest
+   GitHub release and compare hashes; push both into the VM; `install -m 755 k3s /usr/local/bin/k3s`; run
+   `INSTALL_K3S_SKIP_DOWNLOAD=true INSTALL_K3S_VERSION=<tag> INSTALL_K3S_EXEC='server --tls-san 100.103.182.63 --write-kubeconfig-mode 644' sh install.sh`.
+3. Pin the VM IP (`incus config device override k3s-lab eth0 ipv4.address=<ip>`) and add the NAT proxy
+   `listen=tcp:100.103.182.63:6443 connect=tcp:<ip>:6443 nat=true`.
+4. Copy `/etc/rancher/k3s/k3s.yaml` to the Mac as `~/.kube/config` with the server set to `https://100.103.182.63:6443`
+   (only if `~/.kube/config` does not exist; otherwise save as `~/.kube/k3s-lab.yaml`).
 Add a worker: create another VM, get the token with `incus exec k3s-lab -- cat /var/lib/rancher/k3s/server/node-token`,
-install the verified binary and run the reviewed installer with `K3S_URL=https://10.20.0.175:6443 K3S_TOKEN=…`.
+install the verified binary and run the reviewed installer with `K3S_URL=https://<server-ip>:6443 K3S_TOKEN=…`.
 
 ## Lifecycle
 `incus list` · `incus snapshot create <name> <snap>` · `incus snapshot restore <name> <snap>` ·
