@@ -1,0 +1,5 @@
+# crontab do matheus no home (Pi): tarefas do tesouro
+0 7 * * * /usr/bin/docker run --rm --env-file /home/matheus/tesouro-daily-liturgy/.env tesouro-daily-liturgy >> /home/matheus/tesouro-daily-liturgy/liturgy.log 2>&1
+5 7 * * * /usr/bin/docker run --rm --env-file /home/matheus/tesouro-daily-liturgy/.env tesouro-daily-liturgy node send_first_days_reminders.js --slot=morning >> /home/matheus/tesouro-daily-liturgy/first-days.log 2>&1
+0 19 * * * /usr/bin/docker run --rm --env-file /home/matheus/tesouro-daily-liturgy/.env tesouro-daily-liturgy node send_first_days_reminders.js --slot=eve >> /home/matheus/tesouro-daily-liturgy/first-days.log 2>&1
+0 3 * * * mkdir -p /home/matheus/tesouro-backups && /usr/bin/docker run --rm --env-file /home/matheus/tesouro-daily-liturgy/.env -v /home/matheus/tesouro-backups:/backups tesouro-daily-liturgy node backup_supabase.js /backups >> /home/matheus/tesouro-daily-liturgy/backup.log 2>&1 && find /home/matheus/tesouro-backups -maxdepth 1 -type d -name 20* -mtime +60 -exec rm -rf {} +

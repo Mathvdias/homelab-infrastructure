@@ -1,0 +1,26 @@
+services:
+  pihole:
+    image: pihole/pihole:2025.11.1
+    container_name: pihole
+    restart: unless-stopped
+    ports:
+      - "100.92.173.88:53:53/tcp"
+      - "100.92.173.88:53:53/udp"
+      - "127.0.0.1:53:53/tcp"
+      - "127.0.0.1:53:53/udp"
+      - "100.92.173.88:8080:80/tcp"
+      - "100.92.173.88:10443:443/tcp"
+      - "127.0.0.1:8080:80/tcp"
+      - "127.0.0.1:10443:443/tcp"
+    environment:
+      - TZ=America/Sao_Paulo
+      - DNSMASQ_USER=pihole
+      - FTL_CMD=no-daemon
+    volumes:
+      - ./etc:/etc/pihole
+      - ./dnsmasq.d:/etc/dnsmasq.d
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 300M

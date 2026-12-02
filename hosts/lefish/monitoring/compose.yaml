@@ -1,0 +1,89 @@
+# lefish: coletores de métricas, Loki (logs) e ntfy (alertas). Tudo preso ao IP do Tailscale.
+# Quem consulta é o Prometheus do Pi (home), que vigia de fora.
+name: monitoring
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    network_mode: host
+    pid: host
+    command:
+      - --web.listen-address=100.103.182.63:9100
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/textfile
+    volumes:
+      - /:/host:ro,rslave
+      - ./textfile:/textfile:ro
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    container_name: cadvisor
+    privileged: true
+    devices: [/dev/kmsg]
+    ports: ["100.103.182.63:8081:8080"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+    command: [--docker_only=true, --housekeeping_interval=30s]
+    restart: unless-stopped
+
+  smartctl-exporter:
+    image: prometheuscommunity/smartctl-exporter:v0.14.0
+    container_name: smartctl-exporter
+    privileged: true
+    user: root
+    ports: ["100.103.182.63:9633:9633"]
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    container_name: postgres-exporter
+    env_file: ../immich/.env
+    environment:
+      DATA_SOURCE_URI: immich-postgres:5432/immich?sslmode=disable
+      DATA_SOURCE_USER: postgres
+    entrypoint: ["/bin/sh", "-c", "DATA_SOURCE_PASS=$$DB_PASSWORD exec /bin/postgres_exporter"]
+    ports: ["100.103.182.63:9187:9187"]
+    networks: [immich]
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.5.3
+    container_name: loki
+    command: -config.file=/etc/loki/loki.yaml
+    ports: ["100.103.182.63:3100:3100", "127.0.0.1:3100:3100"]
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro
+      - ./data/loki:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.10.0
+    container_name: alloy
+    command: [run, /etc/alloy/config.alloy, --storage.path=/var/lib/alloy]
+    environment: {LOKI_URL: "http://loki:3100/loki/api/v1/push", HOST: lefish}
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
+  ntfy:
+    image: binwiederhier/ntfy:v2.13.0
+    container_name: ntfy
+    command: serve
+    environment:
+      NTFY_BASE_URL: http://100.103.182.63:8090
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_BEHIND_PROXY: "false"
+    ports: ["100.103.182.63:8090:80"]
+    volumes: [./data/ntfy:/var/cache/ntfy]
+    restart: unless-stopped
+
+networks:
+  immich:
+    name: immich_default
+    external: true

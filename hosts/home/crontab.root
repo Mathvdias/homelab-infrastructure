@@ -1,0 +1,2 @@
+# crontab do root no home (Pi)
+30 22 * * * /usr/local/bin/homelab-health-check.sh

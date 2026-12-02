@@ -1,0 +1,13 @@
+[Unit]
+Description=Homelab host firewall (nftables table inet homelab)
+Wants=network-pre.target
+Before=network-pre.target docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/homelab.nft
+ExecStop=/usr/sbin/nft delete table inet homelab
+
+[Install]
+WantedBy=multi-user.target

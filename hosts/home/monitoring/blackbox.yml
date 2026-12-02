@@ -1,0 +1,9 @@
+modules:
+  http_2xx:
+    prober: http
+    timeout: 10s
+    http: {preferred_ip_protocol: ip4, valid_status_codes: []}
+  dns_pihole:
+    prober: dns
+    timeout: 5s
+    dns: {query_name: debian.org, query_type: A, transport_protocol: udp, preferred_ip_protocol: ip4}

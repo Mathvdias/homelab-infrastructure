@@ -1,0 +1,27 @@
+# Alertas: ntfy (celular, pelo Tailscale). Watchdog → Healthchecks a cada minuto (dead man's switch).
+# __HC_WATCHDOG_URL__ é trocado pelo link real só no Pi (repo público).
+route:
+  receiver: ntfy
+  group_by: [alertname, service, host]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: ['alertname="Watchdog"']
+      receiver: healthchecks
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
+inhibit_rules:
+  - source_matchers: ['alertname="TargetDown"']
+    target_matchers: ['alertname=~"SLOBurn.*"']
+    equal: [host]
+receivers:
+  - name: ntfy
+    webhook_configs:
+      - url: 'http://100.103.182.63:8090/homelab-alertas?tpl=yes&t=%7B%7B.status%7D%7D%3A%20%7B%7B.commonLabels.alertname%7D%7D%20%28%7B%7B.commonLabels.severity%7D%7D%29&m=%7B%7Brange%20.alerts%7D%7D%7B%7Bif%20eq%20.status%20%22firing%22%7D%7D%F0%9F%94%B4%7B%7Belse%7D%7D%E2%9C%85%7B%7Bend%7D%7D%20%7B%7B.annotations.summary%7D%7D%0A%7B%7Bend%7D%7D'
+        send_resolved: true
+  - name: healthchecks
+    webhook_configs:
+      - url: '__HC_WATCHDOG_URL__'
+        send_resolved: false
