@@ -12,6 +12,9 @@ their postmortems in `docs/postmortems/`.
 - **Incus 7.7** (Zabbly repo, key 4EFC…DCFD verified) on `lefish` for VMs and system containers: btrfs pool
   (60 GiB), bridge `incusbr0` 10.20.0.0/24 with NAT, web UI on `100.103.182.63:8443` (Tailscale only), Docker
   FORWARD exception (`incus-docker-forward.service`), firewall allows `incusbr0`. First VM: `k3s-lab` (Debian 13, 2 vCPU, 4 GiB).
+- k3s v1.37.2 lab in VM `k3s-lab` (binary SHA-256 verified, installer reviewed), API on `100.103.182.63:6443` via
+  Incus NAT proxy; kubeconfig `~/.kube/k3s-lab.yaml` on the Mac.
+- Skills `homelab-ops`, `homelab-service`, `homelab-vm` (Claude Code + agy) and `docs/GUIDE.md`.
 
 ### Planned
 - Tailscale ACLs + 2FA on the Tailscale account (Titan as second factor).

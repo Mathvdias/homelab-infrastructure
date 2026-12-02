@@ -8,6 +8,8 @@ maintenance jobs for every node. **What is in `hosts/` is what runs.** Secrets a
 
 ---
 
+> **Start here:** [docs/GUIDE.md](docs/GUIDE.md) — what exists, how to access it, and how to ask Claude/agy for anything.
+
 ## 🗺️ Topology (since 2026-12-01)
 
 ```text
