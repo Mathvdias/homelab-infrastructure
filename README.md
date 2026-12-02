@@ -115,9 +115,4 @@ sudo install -m 644 hosts/lefish/etc/homelab-health.conf.example /etc/homelab-he
 
 ## 📜 Changelog
 
-* **2026-12-01** — Network rebuilt: Starlink in bypass mode → Huawei BE3; TP-Link retired, cameras on the guest
-  network. The OptiPlex was reinstalled headless over the network as `lefish` (Debian 13, preseed, no USB/monitor).
-  Immich and its 1 TB HDD moved from the Pi to lefish (Postgres on SSD, ML via OpenVINO, Quick Sync available).
-  The Pi no longer depends on the HDD (Docker data-root and Pi-hole config back on the microSD).
-  Later the same day: Titan hardware-key SSH, Tailscale on the Pi switched to kernel mode, full observability
-  stack (Prometheus/Alertmanager/Grafana on the Pi, Loki/ntfy/exporters on lefish), SLOs, postmortems.
+See [CHANGELOG.md](CHANGELOG.md) for the full history, and `docs/postmortems/` for incidents.
