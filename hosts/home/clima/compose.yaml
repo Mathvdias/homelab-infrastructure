@@ -1,0 +1,9 @@
+services:
+  mqtt2prometheus:
+    image: ghcr.io/hikhvar/mqtt2prometheus:v0.1.7
+    container_name: mqtt2prometheus
+    restart: unless-stopped
+    network_mode: host   # Mosquitto só escuta em 127.0.0.1
+    command: ["-config", "/config.yaml", "-listen-address", "127.0.0.1", "-listen-port", "9641", "-log-format", "json"]
+    volumes: ["./config.yaml:/config.yaml:ro"]
+    deploy: {resources: {limits: {cpus: "0.25", memory: 48M}}}

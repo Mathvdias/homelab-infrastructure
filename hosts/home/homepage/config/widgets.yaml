@@ -1,0 +1,10 @@
+- datetime:
+    text_size: xl
+    format: {dateStyle: full, timeStyle: short}
+- openmeteo:
+    label: Manaus
+    latitude: -3.119
+    longitude: -60.0217
+    timezone: America/Manaus
+    units: metric
+    cache: 15

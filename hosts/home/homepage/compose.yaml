@@ -1,0 +1,15 @@
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.8.0
+    container_name: homepage
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: "100.92.173.88,home.tail1a3110.ts.net,home"
+      PUID: "1000"
+      PGID: "1000"
+    ports:
+      - "100.92.173.88:80:3000"
+    volumes:
+      - ./config:/app/config
+    deploy: {resources: {limits: {cpus: "0.5", memory: 256M}}}

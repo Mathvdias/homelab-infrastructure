@@ -1,0 +1,58 @@
+- Serviços:
+    - Immich:
+        icon: immich.png
+        href: http://100.103.182.63:2283
+        description: Fotos da família (lefish)
+        siteMonitor: http://100.103.182.63:2283/api/server/ping
+    - Pi-hole:
+        icon: pi-hole.png
+        href: http://100.92.173.88:8080/admin
+        description: DNS e bloqueio de anúncios
+        siteMonitor: http://100.92.173.88:8080/admin
+        widget:
+          type: pihole
+          url: http://100.92.173.88:8080
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
+    - Grafana:
+        icon: grafana.png
+        href: http://100.92.173.88:3000
+        description: Monitoramento e alertas
+        siteMonitor: http://100.92.173.88:3000/api/health
+    - ntfy:
+        icon: ntfy.png
+        href: http://100.103.182.63:8090
+        description: Notificações (tópico homelab-alertas)
+        siteMonitor: http://100.103.182.63:8090/v1/health
+    - Tesouro API:
+        icon: mdi-church
+        href: https://api.salvemaria.xyz/health
+        description: Backend do Tesouro (Pi, via Cloudflare)
+        siteMonitor: https://api.salvemaria.xyz/health
+- Painéis:
+    - Clima da casa:
+        icon: mdi-thermometer
+        href: http://100.92.173.88:3000/d/clima-casa
+    - Pi-hole (Grafana):
+        icon: mdi-shield-check
+        href: http://100.92.173.88:3000/d/pihole-homelab
+    - SLOs e saúde:
+        icon: mdi-heart-pulse
+        href: http://100.92.173.88:3000/d/homelab-slo/homelab-c2b7-slos-e-saude
+    - Healthchecks.io:
+        icon: healthchecks.png
+        href: https://healthchecks.io/projects/
+- Rede e externos:
+    - Roteador BE3:
+        icon: mdi-router-wireless
+        href: https://10.10.0.1
+        description: Só na rede de casa
+    - Tailscale:
+        icon: tailscale.png
+        href: https://login.tailscale.com/admin/machines
+    - Repositório homelab:
+        icon: github.png
+        href: https://github.com/Mathvdias/homelab-infrastructure
+    - Cloudflare:
+        icon: cloudflare.png
+        href: https://dash.cloudflare.com

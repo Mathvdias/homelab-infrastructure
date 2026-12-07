@@ -5,6 +5,10 @@ their postmortems in `docs/postmortems/`.
 
 ## [Unreleased]
 ### Added
+- `home`: "Clima da casa" — mqtt2prometheus v0.1.7 (host network, 127.0.0.1:9641) exposes the existing BME280 + Xiaomi
+  (Theengs BLE) MQTT readings; Prometheus job `clima`, alerts ServidoresQuente (>35 °C 15m) / SensorBateriaBaixa / SensorSemDados,
+  Grafana dashboard "Clima da casa".
+- `home`: Homepage v2.8.0 at http://100.92.173.88/ (start page with site monitors + Pi-hole widget), blackbox probe `homepage`.
 - Pi-hole 2026-12-07: SafeSearch for everyone (Google/YouTube moderate/Bing/DDG, A+AAAA), Hagezi DoH blocklist,
   query DB 30 days / write every 5 min, pihole-exporter v1.4.0 (app password, 127.0.0.1:9617) + Prometheus job +
   alerts PiholeBlockingDisabled / PiholeBlocklistsTooSmall / PiholeNoQueries + Grafana dashboard "Pi-hole · DNS da casa".

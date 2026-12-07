@@ -16,6 +16,11 @@ scrape_configs:
       - {targets: ["100.103.182.63:8081"], labels: {host: lefish}}
   - job_name: pihole
     static_configs: [{targets: ["127.0.0.1:9617"], labels: {host: home}}]
+  - job_name: clima
+    static_configs: [{targets: ["127.0.0.1:9641"], labels: {host: home}}]
+    metric_relabel_configs:
+      - {source_labels: [sensor], regex: "sala/bme280", target_label: local, replacement: "Servidores (BME280)"}
+      - {source_labels: [sensor], regex: "sala/xiaomi", target_label: local, replacement: "Sala (Xiaomi)"}
   - job_name: smartctl
     scrape_interval: 5m
     static_configs: [{targets: ["100.103.182.63:9633"], labels: {host: lefish}}]
@@ -28,6 +33,7 @@ scrape_configs:
     params: {module: [http_2xx]}
     static_configs:
       - {targets: ["http://100.103.182.63:2283/api/server/ping"], labels: {service: immich, slo: "0.995"}}
+      - {targets: ["http://100.92.173.88/"], labels: {service: homepage, slo: "0.99"}}
       - {targets: ["https://api.salvemaria.xyz/health"], labels: {service: tesouro-api, slo: "0.995"}}
       - {targets: ["http://100.92.173.88:3000/api/health"], labels: {service: grafana, slo: "0.99"}}
     relabel_configs: &bb

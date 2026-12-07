@@ -1,0 +1,13 @@
+mqtt:
+  server: tcp://127.0.0.1:1883
+  topic_path: casa/+/+
+  device_id_regex: "casa/(?P<deviceid>[^/]+/[^/]+)"
+  qos: 0
+cache:
+  timeout: 15m
+metrics:
+  - {prom_name: casa_temperatura_celsius, mqtt_name: temperatura, help: "Temperatura (°C)", type: gauge}
+  - {prom_name: casa_umidade_percent, mqtt_name: umidade, help: "Umidade relativa (%)", type: gauge}
+  - {prom_name: casa_pressao_hpa, mqtt_name: pressao, help: "Pressão atmosférica (hPa)", type: gauge}
+  - {prom_name: casa_bateria_percent, mqtt_name: bateria, help: "Bateria do sensor (%)", type: gauge}
+  - {prom_name: casa_bateria_volts, mqtt_name: volt, help: "Tensão da bateria (V)", type: gauge}
