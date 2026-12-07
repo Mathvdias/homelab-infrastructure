@@ -6,6 +6,7 @@ their postmortems in `docs/postmortems/`.
 ## [Unreleased]
 ### Added
 - Pi-hole on `home` now also listens on the LAN (`10.10.0.109:53` tcp/udp) so the BE3 can hand it out as the household DNS
+- BE3: DHCP static binding `home` → 10.10.0.109 and DHCP DNS = 10.10.0.109 (alternate 10.10.0.1 as fallback).
   (Docker DNAT bypasses the nftables input chain; port bound to the LAN IP only, no IPv6 exposure).
 - Host firewalls (nftables `table inet homelab`, systemd `homelab-firewall.service`) on `lefish` and `home`:
   default-drop input; allowed: Tailscale, Docker bridges, ICMP, DHCP, Tailscale UDP 41641, and SSH from the
