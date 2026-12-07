@@ -43,7 +43,7 @@ groups:
         labels: {severity: ticket}
         annotations: {summary: "{{ $labels.service }} consumindo o error budget de forma persistente"}
       - alert: TesouroLatencyHigh
-        expr: avg_over_time(probe_duration_seconds{service="tesouro-api"}[30m]) > 0.3
+        expr: avg_over_time(probe_http_duration_seconds{service="tesouro-api",phase="processing"}[30m]) > 0.5
         for: 30m
         labels: {severity: ticket}
-        annotations: {summary: "API do tesouro lenta (média > 300 ms em 30 min)"}
+        annotations: {summary: "API do tesouro lenta (tempo de resposta > 500 ms em 30 min, sem DNS/TCP/TLS)"}
