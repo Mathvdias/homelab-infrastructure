@@ -92,3 +92,9 @@ their postmortems in `docs/postmortems/`.
 
 ### Removed
 - CasaOS and its services; Samba, ModemManager and idle rclone loops.
+### Fixed
+- lefish smartctl-exporter v0.14.0 -> v0.15.0: v0.14 returned HTTP 500 ("unregistered descriptor") whenever the HDD was in
+  standby, so the `smartctl` target was down since 2026-12-02. Standby HDD is skipped (not woken) by design.
+- `TesouroLatencyHigh` now uses the probe `processing` phase (> 500 ms) instead of total probe time (> 300 ms): the probe
+  runs from home via Starlink -> Cloudflare -> tunnel -> Pi, so DNS+TCP+TLS alone took ~230 ms; backend answers in ~2 ms.
+
