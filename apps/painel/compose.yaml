@@ -1,0 +1,13 @@
+services:
+  painel:
+    build: .
+    image: painel:local
+    container_name: painel
+    restart: unless-stopped
+    network_mode: host          # lê Prometheus/Alertmanager em 127.0.0.1
+    volumes: ["./config.toml:/config.toml:ro"]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # porta 80
+    security_opt: ["no-new-privileges:true"]
+    deploy: {resources: {limits: {cpus: "0.25", memory: 32M}}}

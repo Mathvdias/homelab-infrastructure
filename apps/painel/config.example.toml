@@ -1,0 +1,38 @@
+title = "Homelab · Casa"
+listen = "100.92.173.88:80"
+prometheus = "http://127.0.0.1:9090"
+alertmanager = "http://127.0.0.1:9093"
+hosts = ["home", "lefish"]
+
+[weather]
+label = "Manaus"
+latitude = -3.119
+longitude = -60.0217
+
+[[groups]]
+name = "Serviços"
+links = [
+  { name = "Immich", href = "http://100.103.182.63:2283", description = "Fotos da família (lefish)", check = "http://100.103.182.63:2283/api/server/ping" },
+  { name = "Pi-hole", href = "http://100.92.173.88:8080/admin", description = "DNS e bloqueio de anúncios", check = "http://100.92.173.88:8080/admin/" },
+  { name = "Grafana", href = "http://100.92.173.88:3000", description = "Monitoramento e alertas", check = "http://100.92.173.88:3000/api/health" },
+  { name = "ntfy", href = "http://100.103.182.63:8090", description = "Notificações (homelab-alertas)", check = "http://100.103.182.63:8090/v1/health" },
+  { name = "Tesouro API", href = "https://api.salvemaria.xyz/health", description = "Backend do Tesouro (Pi, via Cloudflare)", check = "https://api.salvemaria.xyz/health" },
+]
+
+[[groups]]
+name = "Painéis"
+links = [
+  { name = "Clima da casa", href = "http://100.92.173.88:3000/d/clima-casa", description = "Temperatura, umidade e bateria" },
+  { name = "Pi-hole", href = "http://100.92.173.88:3000/d/pihole-homelab", description = "Consultas e bloqueios" },
+  { name = "SLOs e saúde", href = "http://100.92.173.88:3000/d/homelab-slo/homelab-c2b7-slos-e-saude", description = "Disponibilidade dos serviços" },
+  { name = "Healthchecks.io", href = "https://healthchecks.io/projects/", description = "Watchdog externo" },
+]
+
+[[groups]]
+name = "Rede e externos"
+links = [
+  { name = "Roteador BE3", href = "https://10.10.0.1", description = "Só na rede de casa" },
+  { name = "Tailscale", href = "https://login.tailscale.com/admin/machines", description = "Máquinas da tailnet" },
+  { name = "Repositório homelab", href = "https://github.com/Mathvdias/homelab-infrastructure", description = "Fonte da verdade" },
+  { name = "Cloudflare", href = "https://dash.cloudflare.com", description = "Túneis e DNS" },
+]

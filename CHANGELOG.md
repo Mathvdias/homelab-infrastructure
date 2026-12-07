@@ -8,7 +8,10 @@ their postmortems in `docs/postmortems/`.
 - `home`: "Clima da casa" — mqtt2prometheus v0.1.7 (host network, 127.0.0.1:9641) exposes the existing BME280 + Xiaomi
   (Theengs BLE) MQTT readings; Prometheus job `clima`, alerts ServidoresQuente (>35 °C 15m) / SensorBateriaBaixa / SensorSemDados,
   Grafana dashboard "Clima da casa".
-- `home`: Homepage v2.8.0 at http://100.92.173.88/ (start page with site monitors + Pi-hole widget), blackbox probe `homepage`.
+- `home`: **painel** (apps/painel) at http://100.92.173.88/ — own SSR start page in Rust (Axum 0.8 + Askama 0.14), `scratch`
+  image 3.7 MB, ~1 MB RAM, ~2 ms per page; reads Prometheus/Alertmanager on 127.0.0.1 (host network) to show alerts,
+  link checks, climate sensors, Pi-hole and host stats. Replaced Homepage v2.8.0 (374 MB image, 110 MB RAM; stack stopped,
+  ~/stacks/homepage kept on host for rollback). Blackbox probe `painel`.
 - Pi-hole 2026-12-07: SafeSearch for everyone (Google/YouTube moderate/Bing/DDG, A+AAAA), Hagezi DoH blocklist,
   query DB 30 days / write every 5 min, pihole-exporter v1.4.0 (app password, 127.0.0.1:9617) + Prometheus job +
   alerts PiholeBlockingDisabled / PiholeBlocklistsTooSmall / PiholeNoQueries + Grafana dashboard "Pi-hole · DNS da casa".
@@ -84,6 +87,8 @@ their postmortems in `docs/postmortems/`.
 - Passwordless sudo on `lefish` (temporary setup rule removed).
 
 ### Fixed
+- `home` Theengs BLE gateway stalled at 2026-12-06 23:43 (`org.bluez.Error.InProgress`, service still "running");
+  `systemctl restart bluetooth ble_gateway` fixed it. SensorSemDados alert covers recurrence.
 - `lefish` Ethernet negotiated 10 Mb/s (renegotiated, then cable swapped).
 
 ### Incidents

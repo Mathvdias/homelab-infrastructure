@@ -33,7 +33,7 @@ scrape_configs:
     params: {module: [http_2xx]}
     static_configs:
       - {targets: ["http://100.103.182.63:2283/api/server/ping"], labels: {service: immich, slo: "0.995"}}
-      - {targets: ["http://100.92.173.88/"], labels: {service: homepage, slo: "0.99"}}
+      - {targets: ["http://100.92.173.88/"], labels: {service: painel, slo: "0.99"}}
       - {targets: ["https://api.salvemaria.xyz/health"], labels: {service: tesouro-api, slo: "0.995"}}
       - {targets: ["http://100.92.173.88:3000/api/health"], labels: {service: grafana, slo: "0.99"}}
     relabel_configs: &bb
