@@ -5,6 +5,10 @@ their postmortems in `docs/postmortems/`.
 
 ## [Unreleased]
 ### Added
+- Pi-hole 2026-12-07: SafeSearch for everyone (Google/YouTube moderate/Bing/DDG, A+AAAA), Hagezi DoH blocklist,
+  query DB 30 days / write every 5 min, pihole-exporter v1.4.0 (app password, 127.0.0.1:9617) + Prometheus job +
+  alerts PiholeBlockingDisabled / PiholeBlocklistsTooSmall / PiholeNoQueries + Grafana dashboard "Pi-hole · DNS da casa".
+  Settings documented in hosts/home/pihole/SETTINGS.md.
 - Pi-hole cleanup (2026-12-06): removed 12 stale `zangadoprojets` lists + `slyfox1186` regex list (they blocked apple.com,
   WhatsApp, Instagram, Google Safe Browsing, Akamai). Lists now: OISD big, StevenBlack, OISD NSFW, Hagezi TIF medium,
   StevenBlack gambling, BlocklistProject gambling (3.87M -> 1.24M unique). Regex "Cassino" narrowed to whole words

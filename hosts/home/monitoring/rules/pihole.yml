@@ -1,0 +1,18 @@
+groups:
+  - name: pihole
+    rules:
+      - alert: PiholeBlockingDisabled
+        expr: pihole_status == 0
+        for: 5m
+        labels: {severity: page}
+        annotations: {summary: "Pi-hole está com o bloqueio DESLIGADO há 5 min (anúncios e filtros da família liberados)"}
+      - alert: PiholeBlocklistsTooSmall
+        expr: pihole_domains_being_blocked < 500000
+        for: 30m
+        labels: {severity: ticket}
+        annotations: {summary: "Pi-hole bloqueando só {{ $value | humanize }} domínios (esperado ~1,2 mi): alguma lista falhou no gravity"}
+      - alert: PiholeNoQueries
+        expr: sum(increase(pihole_dns_queries_today[30m])) == 0 and on() hour() >= 11
+        for: 30m
+        labels: {severity: ticket}
+        annotations: {summary: "Pi-hole sem consultas há 30 min: aparelhos da casa podem não estar usando o Pi-hole"}

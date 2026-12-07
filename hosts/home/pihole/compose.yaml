@@ -26,3 +26,22 @@ services:
         limits:
           cpus: "1.0"
           memory: 300M
+
+  pihole-exporter:
+    image: ekofr/pihole-exporter:v1.4.0
+    container_name: pihole-exporter
+    restart: unless-stopped
+    depends_on: [pihole]
+    env_file: .env.exporter
+    environment:
+      - PIHOLE_HOSTNAME=pihole
+      - PIHOLE_PORT=80
+      - PORT=9617
+      - TOP_CLIENTS_COUNT=30
+    ports:
+      - "127.0.0.1:9617:9617"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
