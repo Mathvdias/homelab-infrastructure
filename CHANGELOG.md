@@ -13,6 +13,9 @@ their postmortems in `docs/postmortems/`.
 - Alloy `--disable-reporting` on both hosts (its usage stats to stats.grafana.org were 74% of all DNS queries).
 - Pi-hole on `home` now also listens on the LAN (`10.10.0.109:53` tcp/udp) so the BE3 can hand it out as the household DNS
 - BE3: DHCP static binding `home` → 10.10.0.109 and DHCP DNS = 10.10.0.109 (alternate 10.10.0.1 as fallback).
+- BE3 2026-12-07: alternate DNS removed (Android was using 10.10.0.1 and bypassing Pi-hole) and IPv6 turned OFF
+  (BE3 advertised its own IPv6 DNS via RA with no option to change it). Tailscale still direct over IPv4 (MappingVariesByDestIP=false).
+  Trade-off: if `home` is down, the LAN has no DNS -> re-add 10.10.0.1 in BE3 LAN page as break-glass.
   (Docker DNAT bypasses the nftables input chain; port bound to the LAN IP only, no IPv6 exposure).
 - Host firewalls (nftables `table inet homelab`, systemd `homelab-firewall.service`) on `lefish` and `home`:
   default-drop input; allowed: Tailscale, Docker bridges, ICMP, DHCP, Tailscale UDP 41641, and SSH from the
