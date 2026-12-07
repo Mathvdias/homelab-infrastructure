@@ -5,6 +5,12 @@ their postmortems in `docs/postmortems/`.
 
 ## [Unreleased]
 ### Added
+- Pi-hole cleanup (2026-12-06): removed 12 stale `zangadoprojets` lists + `slyfox1186` regex list (they blocked apple.com,
+  WhatsApp, Instagram, Google Safe Browsing, Akamai). Lists now: OISD big, StevenBlack, OISD NSFW, Hagezi TIF medium,
+  StevenBlack gambling, BlocklistProject gambling (3.87M -> 1.24M unique). Regex "Cassino" narrowed to whole words
+  (no more `bet*`/`bingo*`), added `(^|\.)bet\.br$`. Upstreams Quad9 + Cloudflare malware-blocking (1.1.1.2), DNSSEC on.
+  Image 2025.11.1 -> 2026.11.0 (Core 6.6 / FTL 6.9). Backup on home: ~/backups/pihole-20261206.
+- Alloy `--disable-reporting` on both hosts (its usage stats to stats.grafana.org were 74% of all DNS queries).
 - Pi-hole on `home` now also listens on the LAN (`10.10.0.109:53` tcp/udp) so the BE3 can hand it out as the household DNS
 - BE3: DHCP static binding `home` → 10.10.0.109 and DHCP DNS = 10.10.0.109 (alternate 10.10.0.1 as fallback).
   (Docker DNAT bypasses the nftables input chain; port bound to the LAN IP only, no IPv6 exposure).

@@ -60,7 +60,7 @@ services:
   alloy:
     image: grafana/alloy:v1.10.0
     container_name: alloy
-    command: [run, /etc/alloy/config.alloy, --storage.path=/tmp/alloy]
+    command: [run, /etc/alloy/config.alloy, --disable-reporting, --storage.path=/tmp/alloy]
     environment: {LOKI_URL: "http://100.103.182.63:3100/loki/api/v1/push", HOST: home}
     volumes: ["./config.alloy:/etc/alloy/config.alloy:ro", "/var/run/docker.sock:/var/run/docker.sock:ro"]
     restart: unless-stopped
