@@ -4,7 +4,7 @@ Not stored as files here because pihole.toml contains password hashes. Re-apply 
 
 | Key | Value |
 | :-- | :-- |
-| dns.upstreams | 9.9.9.9, 149.112.112.112 (Quad9) · 1.1.1.2, 1.0.0.2 (Cloudflare malware) |
+| dns.upstreams | 9.9.9.11, 149.112.112.11 (Quad9 malware-blocking + ECS; 2026-12-09: Cloudflare/Quad9 without ECS mapped Instagram CDN to 57–137 ms nodes, ECS gives ~36 ms) |
 | dns.dnssec | true |
 | dns.listeningMode | ALL (ports bound only to 10.10.0.109, Tailscale IP and 127.0.0.1) |
 | database.maxDBdays | 30 (SD card wear) |

@@ -4,6 +4,9 @@ All notable changes to the homelab. Format: [Keep a Changelog](https://keepachan
 their postmortems in `docs/postmortems/`.
 
 ## [Unreleased]
+### Changed
+- `home`: Pi-hole upstreams → Quad9 ECS (9.9.9.11, 149.112.112.11), dropped Cloudflare 1.1.1.2/1.0.0.2 — non-ECS resolvers sent Instagram/Facebook CDN to distant nodes (57–137 ms vs ~36 ms). Starlink link audited the same day: bypass mode, no power save, no alerts.
+
 ### Added
 - `home`: "Clima da casa" — mqtt2prometheus v0.1.7 (host network, 127.0.0.1:9641) exposes the existing BME280 + Xiaomi
   (Theengs BLE) MQTT readings; Prometheus job `clima`, alerts ServidoresQuente (>35 °C 15m) / SensorBateriaBaixa / SensorSemDados,
