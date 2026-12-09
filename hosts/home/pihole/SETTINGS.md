@@ -14,7 +14,9 @@ Not stored as files here because pihole.toml contains password hashes. Re-apply 
 ## SafeSearch (dns.hosts, everyone)
 A + AAAA local records, so Tailscale clients on IPv6 networks are covered too:
 - Google `www.google.com`, `google.com`, `www.google.com.br`, `google.com.br` → 216.239.38.120 / 2001:4860:4802:32::78 (forcesafesearch)
-- YouTube `www/m.youtube.com`, `youtubei/youtube.googleapis.com`, `www.youtube-nocookie.com` → 216.239.38.119 / 2001:4860:4802:32::77 (Restricted **Moderate**)
+- YouTube: **not restricted** (removed 2026-12-08). Restricted Mode, even Moderate, always hides comments and the
+  `youtubei.googleapis.com` override made the apps hang. Use Restricted Mode per account/device instead.
+  Old records backed up on home: ~/backups/pihole-dns-hosts-20261208.txt
 - Bing `www.bing.com`, `bing.com` → 150.171.27.16 / 2620:1ec:33::16 (strict.bing.com)
 - DuckDuckGo `duckduckgo.com`, `www.duckduckgo.com` → 191.235.126.53 (safe.duckduckgo.com), AAAA `::`
 Bing/DDG IPs are not anycast-stable like Google's: re-resolve `strict.bing.com` / `safe.duckduckgo.com` if they break.

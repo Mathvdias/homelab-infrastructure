@@ -12,6 +12,8 @@ their postmortems in `docs/postmortems/`.
   image 3.7 MB, ~1 MB RAM, ~2 ms per page; reads Prometheus/Alertmanager on 127.0.0.1 (host network) to show alerts,
   link checks, climate sensors, Pi-hole and host stats. Replaced Homepage v2.8.0 (374 MB image, 110 MB RAM; stack stopped,
   ~/stacks/homepage kept on host for rollback). Blackbox probe `painel`.
+- Pi-hole 2026-12-08: removed YouTube Restricted Mode from SafeSearch (it hides all comments and the API override
+  made YouTube apps hang); Google/Bing/DDG SafeSearch unchanged.
 - Pi-hole 2026-12-07: SafeSearch for everyone (Google/YouTube moderate/Bing/DDG, A+AAAA), Hagezi DoH blocklist,
   query DB 30 days / write every 5 min, pihole-exporter v1.4.0 (app password, 127.0.0.1:9617) + Prometheus job +
   alerts PiholeBlockingDisabled / PiholeBlocklistsTooSmall / PiholeNoQueries + Grafana dashboard "Pi-hole · DNS da casa".
