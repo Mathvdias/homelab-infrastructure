@@ -4,6 +4,10 @@ All notable changes to the homelab. Format: [Keep a Changelog](https://keepachan
 their postmortems in `docs/postmortems/`.
 
 ## [Unreleased]
+
+### Security
+- `home`: Pi-hole upstream now goes through a new `unbound` container (klutchell/unbound 1.26.3, pinned digest) that forwards to Quad9 dns11 over DNS-over-TLS. Packet capture before: every queried domain left the house in clear text to Starlink; after: only TCP 853. ECS kept (CDN latency). `tcpdump` installed on `home` for these checks.
+
 ### Changed
 - `home`: Pi-hole upstreams → Quad9 ECS (9.9.9.11, 149.112.112.11), dropped Cloudflare 1.1.1.2/1.0.0.2 — non-ECS resolvers sent Instagram/Facebook CDN to distant nodes (57–137 ms vs ~36 ms). Starlink link audited the same day: bypass mode, no power save, no alerts.
 

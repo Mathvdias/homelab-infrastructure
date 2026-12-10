@@ -21,6 +21,7 @@ services:
     volumes:
       - ./etc:/etc/pihole
       - ./dnsmasq.d:/etc/dnsmasq.d
+    depends_on: [unbound]
     deploy:
       resources:
         limits:
@@ -45,3 +46,25 @@ services:
         limits:
           cpus: "0.25"
           memory: 64M
+
+  # DNS-over-TLS forwarder. Pi-hole upstream: 172.31.53.53#53 (see SETTINGS.md). No host ports.
+  unbound:
+    image: klutchell/unbound:1.26.3@sha256:708f2bb58bf9e3939f01b2a56007fbf07a306b966188a651b783d9816135d1cc
+    container_name: unbound
+    restart: unless-stopped
+    volumes:
+      - ./unbound:/etc/unbound/custom.conf.d:ro
+    networks:
+      default:
+        ipv4_address: 172.31.53.53
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.31.53.0/24
