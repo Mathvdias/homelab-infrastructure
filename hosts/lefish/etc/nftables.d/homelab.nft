@@ -15,4 +15,12 @@ table inet homelab {
     tcp dport 22 ether saddr 70:ae:d5:45:40:f5 accept comment "SSH de emergência só do Mac pela LAN"
     limit rate 5/minute log prefix "homelab-drop: " level info
   }
+
+  # Portas publicadas pelo Docker passam pelo forward (DNAT), não pelo input.
+  # Prioridade -1 roda antes do filtro do Docker; um drop aqui é definitivo.
+  # Bloqueia conexões novas da LAN para containers: dev via Mac fica só no Tailscale.
+  chain forward {
+    type filter hook forward priority -1; policy accept;
+    iifname "enp0s31f6" oifname { "docker0", "br-*" } ct state new counter drop comment "LAN -> containers bloqueado"
+  }
 }

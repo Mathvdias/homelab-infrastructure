@@ -6,6 +6,7 @@ their postmortems in `docs/postmortems/`.
 ## [Unreleased]
 
 ### Security
+- `lefish`: nftables `forward` chain (priority -1) drops new LAN (`enp0s31f6`) connections to `docker0`/`br-*`. Docker-published ports bypass the `input` chain via DNAT, so a dev `-p 5432:5432` was reachable from the whole LAN; now containers are Tailscale-only. Verified from Mac and Pi over LAN (blocked) and Tailscale (open). Tried `"ip"` in `daemon.json` first: Docker 29.1 ignores it (bridge kept `host_binding_ipv4=0.0.0.0`), reverted.
 - `home`: Pi-hole upstream now goes through a new `unbound` container (klutchell/unbound 1.26.3, pinned digest) that forwards to Quad9 dns11 over DNS-over-TLS. Packet capture before: every queried domain left the house in clear text to Starlink; after: only TCP 853. ECS kept (CDN latency). `tcpdump` installed on `home` for these checks.
 - `lefish`: Loki `analytics.reporting_enabled: false` — it was phoning home to stats.grafana.org (Grafana, both Alloys already had reporting off).
 
@@ -13,6 +14,7 @@ their postmortems in `docs/postmortems/`.
 - `home`: Pi-hole upstreams → Quad9 ECS (9.9.9.11, 149.112.112.11), dropped Cloudflare 1.1.1.2/1.0.0.2 — non-ECS resolvers sent Instagram/Facebook CDN to distant nodes (57–137 ms vs ~36 ms). Starlink link audited the same day: bypass mode, no power save, no alerts.
 
 ### Added
+- `lefish`: remote Docker for the Mac (hybrid dev). Mac context `lefish` → `ssh://lefish-dev` (agent key, ControlMaster), Colima stopped and kept only as offline fallback. Mac shell guard refuses `prune`/`volume rm` on this context because Immich shares the daemon.
 - `home`: "Clima da casa" — mqtt2prometheus v0.1.7 (host network, 127.0.0.1:9641) exposes the existing BME280 + Xiaomi
   (Theengs BLE) MQTT readings; Prometheus job `clima`, alerts ServidoresQuente (>35 °C 15m) / SensorBateriaBaixa / SensorSemDados,
   Grafana dashboard "Clima da casa".
